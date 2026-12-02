@@ -1,19 +1,20 @@
 import supabase from "../services/supabase.js";
+import { getPlanConfig } from "../config/plans.js";
 
 export async function usageGuard(req, res, next) {
   try {
     const user = req.user;
 
-    // 1️⃣ Fetch plan
-    const { data: plan, error: planErr } = await supabase
+    // 1️⃣ Resolve the limit: a row in the `plans` table overrides the static default
+    const planName = user.plan;
+    const { data: planRow } = await supabase
       .from("plans")
       .select("*")
-      .eq("name", user.whop_plan)
-      .single();
+      .eq("name", planName)
+      .maybeSingle();
 
-    if (planErr || !plan) {
-      return res.status(403).json({ error: "Invalid plan" });
-    }
+    const limit =
+      planRow?.max_requests_per_month ?? getPlanConfig(planName).maxRequests;
 
     // 2️⃣ Count this month’s usage
     const startOfMonth = new Date();
@@ -32,16 +33,16 @@ export async function usageGuard(req, res, next) {
     }
 
     // 3️⃣ Enforce limit
-    if (count >= plan.max_requests_per_month) {
+    if (count >= limit) {
       return res.status(429).json({
         error: "Usage limit exceeded",
-        plan: plan.name,
-        limit: plan.max_requests_per_month,
+        plan: planName,
+        limit,
       });
     }
 
     // 4️⃣ Attach plan info for later use
-    req.plan = plan;
+    req.plan = { name: planName, max_requests_per_month: limit };
 
     next();
   } catch (err) {

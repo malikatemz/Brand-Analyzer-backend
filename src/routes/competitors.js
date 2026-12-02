@@ -13,6 +13,7 @@ const router = express.Router();
 // PRO-only: fetch competitors by query ?username=
 router.get(
   "/competitors",
+  requireUser,
   requirePro,
   async (req, res) => {
     try {

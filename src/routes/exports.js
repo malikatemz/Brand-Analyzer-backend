@@ -95,6 +95,6 @@ router.get(
 );
 
 
-router.get("/export", requirePro, exportCsv);
+router.get("/export", requireUser, requirePro, exportCsv);
 
 export default router;
