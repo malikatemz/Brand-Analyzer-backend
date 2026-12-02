@@ -1,5 +1,5 @@
 import express from "express";
-import { supabase } from "../services/supabase.js";
+import supabase from "../services/supabase.js";
 
 const router = express.Router();
 

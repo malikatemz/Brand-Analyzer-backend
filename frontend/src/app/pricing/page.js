@@ -1,3 +1,5 @@
+"use client";
+
 export default function Pricing() {
   return (
     <main className="min-h-screen bg-black text-white p-10 max-w-5xl mx-auto">

@@ -1,3 +1,9 @@
+import express from "express";
+import supabase from "../services/supabase.js";
+import requireUser from "../middleware/requireUser.js";
+
+const router = express.Router();
+
 router.get("/me", requireUser, async (req, res) => {
   const { count } = await supabase
     .from("usage_logs")
@@ -9,3 +15,5 @@ router.get("/me", requireUser, async (req, res) => {
     used: count,
   });
 });
+
+export default router;
